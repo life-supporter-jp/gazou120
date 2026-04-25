@@ -3,316 +3,164 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MP3再生リスト（ページネーション上下表示）</title>
+    <title>画像ギャラリーとダウンロード</title>
     <style>
-        body {
-            font-family: "Hiragino Kaku Gothic Pro", "Noto Sans JP", sans-serif;
-            padding: 20px;
-            margin: 0;
-            line-height: 1.6;
-            color: #333;
+        /* マイライフ準拠のベース設定 */
+        * { box-sizing: border-box; }
+        body { 
+            font-family: sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            font-size: 18px; 
+            color: #333; 
+            background: #f0f2f5; 
+            line-height: 1.5; 
         }
-        h2 {
-            text-align: center;
-            margin-bottom: 20px;
+        .wrap { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            background: #fff; 
+            min-height: 100vh; 
+            padding: 20px; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.1); 
         }
-        .center-text {
-            text-align: center;
-            margin-bottom: 15px;
+        @media (max-width: 800px) { 
+            .wrap { padding: 10px; } 
         }
-        .container {
+
+        /* ヘッダー・テキスト */
+        .banner-container img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 8px; }
+        .main-title { text-align: center; font-size: 24px; line-height: 1.4; margin: 20px 0; font-weight: bold; }
+        .sub-text { text-align: center; font-size: 16px; color: #666; margin-bottom: 20px; }
+
+        /* ギャラリー設定 */
+        .gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            max-height: 800px; /* スクロール領域の高さ */
+            overflow-y: auto;
             border: 1px solid #ccc;
             padding: 10px;
-            margin-bottom: 20px;
+            background: #fdfdfd;
             border-radius: 8px;
         }
-        .mp3-item {
-            margin-bottom: 20px;
-            padding: 15px;
-            border-bottom: 1px solid #eee;
-            display: flex;
-            align-items: center;
-            background: #fff;
-        }
-        .mp3-content {
-            flex-grow: 1;
-        }
-        .mp3-item h3 {
-            font-size: 16px;
-            margin: 0 0 10px 0;
-        }
-        audio {
-            width: 100%;
-        }
-        .status {
-            color: #d9534f;
-            font-weight: bold;
-            margin-top: 5px;
-            font-size: 14px;
-        }
-        /* お気に入りスタイル */
-        .favorite-box {
-            margin-left: 15px;
-        }
-        .favorite-box label {
-            cursor: pointer;
-            font-size: 28px;
-        }
-        .favorite-box input[type="checkbox"] + label:before {
-            content: '☆';
-            color: #ccc;
-        }
-        .favorite-box input[type="checkbox"]:checked + label:before {
-            content: '★';
-            color: #f1c40f;
-        }
-        .favorite-box input[type="checkbox"] {
-            display: none;
-        }
-        /* ページネーション */
-        .pagination {
+        .image-container {
+            width: calc(100% / 6 - 10px); /* PC 6列 */
             text-align: center;
-            padding: 10px 0;
-            overflow-x: auto;
-            white-space: nowrap;
-            margin-bottom: 15px;
+            position: relative;
+            margin-bottom: 10px;
         }
-        .pagination button {
-            background-color: #f8f9fa;
-            border: 1px solid #ccc;
-            padding: 8px 14px;
-            margin: 0 2px;
+        .image-container img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
             cursor: pointer;
-            font-weight: bold;
-            color: #000;
+            border: 1px solid #eee;
             border-radius: 4px;
+            transition: transform 0.2s;
         }
-        .pagination button:hover:not(.active) {
-            background-color: #e2e6ea;
-        }
-        .pagination button.active {
+        .image-container img:hover { transform: scale(1.05); }
+
+        /* ダウンロードボタン */
+        .download-btn {
+            display: none;
+            margin-top: 5px;
+            padding: 4px 8px;
             background-color: #007bff;
             color: white;
-            border-color: #007bff;
+            text-decoration: none;
+            font-size: 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            white-space: nowrap;
         }
-        .info-image {
-            display: block;
-            margin: 20px auto;
-            max-width: 100%;
-            height: auto;
+
+        /* レスポンシブ調整 */
+        @media screen and (max-width: 768px) {
+            .image-container { width: calc(100% / 3 - 10px); } /* スマホ中 3列 */
         }
-        .footer-section {
-            text-align: center;
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 2px solid #eee;
+        @media screen and (max-width: 480px) {
+            .image-container { width: calc(100% / 2 - 10px); } /* スマホ小 2列 */
         }
+
+        /* フッター */
+        .footer-msg { font-size: 18px; font-weight: bold; margin-top: 30px; }
+        .link-url { color: blue; font-size: 20px; text-decoration: underline; word-break: break-all; }
     </style>
 </head>
 <body>
 
-<img src="https://life-supporter.jp/sp/hxySQ4ff/ct5NJq8Z/images/XS012099.jpg" class="info-image">
-
-<h2>再生するまでの準備時間があります。少しお待ちください。</h2>
-<div class="center-text">３００曲の内の１５曲を選んでみました。</div>
-
-<h2 id="mainTitle">MP3再生リスト</h2>
-
-<div class="pagination top" id="paginationControlsTop"></div>
-<div class="center-text"><small>上部をスライドしてリストを選択してください。</small></div>
-
-<div class="container" id="mp3Container"></div>
-
-<div class="pagination bottom" id="paginationControlsBottom"></div>
-<div class="center-text"><small>スライドしてページを切り替えられます。</small></div>
-
-<script>
-    const mp3Data = [
-        ["軽快でお洒落な電子ピアノのテクノポップス", "103.mp3"],
-        ["ゆったりとしたオーケストラ楽曲", "105.mp3"],
-        ["美しいピアノメロディー", "117.mp3"],
-        ["落ち着いた雰囲気の大人なジャズ", "127.mp3"],
-        ["神秘的で温もりのある美しいヒーリング", "146.mp3"],
-        ["切なく美しいバイオリンピアノサウンド", "158.mp3"],
-        ["バイオリンクラシック", "168.mp3"],
-        ["水辺にいるようなヒーリング系ストリングス", "177.mp3"],
-        ["お洒落なピアノシンセ", "187.mp3"],
-        ["壮大で可愛らしいミュージック", "197.mp3"],
-        ["大人な雰囲気のスロージャズバラード", "210.mp3"],
-        ["キュートでかわいいメロディのポップス", "222.mp3"],
-        ["スウィートでウォームなバラード", "235.mp3"],
-        ["上品 おしゃれ ムード 穏やか 大人", "251.mp3"],
-        ["苦悩をこえて、愛がかなう。ラストシーン", "399.mp3"]
-    ];
-
-    const baseUrl = "https://life-supporter.jp/sp/hxySQ4ff/VjDWurLR/images/MP3/";
-    const mainTitle = document.getElementById("mainTitle");
-    const container = document.getElementById("mp3Container");
-    const paginationControlsTop = document.getElementById("paginationControlsTop");
-    const paginationControlsBottom = document.getElementById("paginationControlsBottom");
-    const FAVORITES_KEY = "mp3Favorites";
-
-    const ITEMS_PER_PAGE = 5;
-    const TOTAL_PAGES = Math.ceil(mp3Data.length / ITEMS_PER_PAGE);
-    let currentPage = 1;
-
-    function loadFavorites() {
-        try {
-            const stored = localStorage.getItem(FAVORITES_KEY);
-            return stored ? JSON.parse(stored) : {};
-        } catch (e) { return {}; }
-    }
-
-    function saveFavorites(favorites) {
-        try {
-            localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
-        } catch (e) { console.error(e); }
-    }
-
-    let favorites = loadFavorites();
-
-    function handlePlayAttempt(audioElement, statusElement) {
-        if (audioElement.readyState >= 4) {
-            audioElement.play().catch(e => {});
-            statusElement.textContent = '';
-            return;
-        }
-        statusElement.textContent = '⌛ 準備中...';
-        audioElement.controls = false;
-        
-        const canplaythroughHandler = () => {
-            statusElement.textContent = '✅ 再生準備完了';
-            audioElement.controls = true;
-            audioElement.removeEventListener('canplaythrough', canplaythroughHandler);
-            audioElement.play().catch(e => {
-                statusElement.textContent = '✅ 再生準備完了 (再生ボタンを押してください)';
-            });
-        };
-        audioElement.addEventListener('canplaythrough', canplaythroughHandler);
-        audioElement.load();
-    }
-
-    function displayList(page) {
-        container.innerHTML = '';
-        const start = (page - 1) * ITEMS_PER_PAGE;
-        const end = start + ITEMS_PER_PAGE;
-        const pageData = mp3Data.slice(start, end);
-
-        pageData.forEach(([title, filename], index) => {
-            const item = document.createElement("div");
-            item.className = "mp3-item";
-            
-            const contentDiv = document.createElement("div");
-            contentDiv.className = "mp3-content";
-
-            const titleElem = document.createElement("h3");
-            titleElem.textContent = `${start + index + 1}. ${title}`;
-
-            const audio = document.createElement("audio");
-            audio.controls = true;
-            audio.setAttribute('controlsList', 'nodownload');
-            audio.oncontextmenu = () => false;
-            
-            const source = document.createElement("source");
-            source.src = baseUrl + filename;
-            source.type = "audio/mpeg";
-            audio.appendChild(source);
-            
-            const statusDiv = document.createElement("div");
-            statusDiv.className = "status";
-            
-            audio.addEventListener('play', (e) => {
-                document.querySelectorAll('audio').forEach(a => {
-                    if (a !== audio && !a.paused) a.pause();
-                });
-                handlePlayAttempt(audio, statusDiv);
-            });
-
-            contentDiv.appendChild(titleElem);
-            contentDiv.appendChild(audio);
-            contentDiv.appendChild(statusDiv);
-
-            const favoriteBox = document.createElement("div");
-            favoriteBox.className = "favorite-box";
-            const checkboxId = `fav-${start + index}`;
-            const checkbox = document.createElement("input");
-            checkbox.type = "checkbox";
-            checkbox.id = checkboxId;
-            checkbox.checked = favorites[filename] || false;
-
-            const label = document.createElement("label");
-            label.htmlFor = checkboxId;
-
-            checkbox.addEventListener('change', (e) => {
-                favorites[filename] = e.target.checked;
-                saveFavorites(favorites);
-            });
-
-            favoriteBox.appendChild(checkbox);
-            favoriteBox.appendChild(label);
-            item.appendChild(contentDiv);
-            item.appendChild(favoriteBox);
-            container.appendChild(item);
-        });
-        
-        renderPaginationControls(page, paginationControlsTop);
-        renderPaginationControls(page, paginationControlsBottom);
-    }
-
-    function renderPaginationControls(activePage, targetElement) {
-        targetElement.innerHTML = '';
-        const prevButton = document.createElement('button');
-        prevButton.textContent = '≪ 前へ';
-        prevButton.disabled = activePage === 1;
-        prevButton.onclick = () => changePage(activePage - 1);
-        targetElement.appendChild(prevButton);
-
-        for (let i = 1; i <= TOTAL_PAGES; i++) {
-            const button = document.createElement('button');
-            button.textContent = i;
-            if (i === activePage) button.classList.add('active');
-            button.onclick = () => changePage(i);
-            targetElement.appendChild(button);
-        }
-
-        const nextButton = document.createElement('button');
-        nextButton.textContent = '次へ ≫';
-        nextButton.disabled = activePage === TOTAL_PAGES;
-        nextButton.onclick = () => changePage(activePage + 1);
-        targetElement.appendChild(nextButton);
-    }
-
-    function changePage(page) {
-        if (page >= 1 && page <= TOTAL_PAGES) {
-            currentPage = page;
-            displayList(currentPage);
-            mainTitle.scrollIntoView({ behavior: 'smooth' });
-        }
-    }
-
-    displayList(currentPage);
-</script>
-
-<div class="footer-section">
-    <p><b>今回のアプリは如何だったでしょうか？<br>
-    他にも使えるアプリ、脳トレができるゲームや趣味に俳句、和歌などが利用できるサイトをご案内します。</b></p>
-    <p><b>また大事な記録をサーバーに残せるサイトで、何かあった時に情報開示も指定できるサイトです。<br>
-    スマホのID、PWを記録しておくと安心です。</b></p>
-
-    <img src="https://life-supporter.jp/sp/hxySQ4ff/ct5NJq8Z/images/XS012085.jpg" class="info-image">
-
-    <div style="font-size: 24px; font-weight: bold; margin: 20px 0;">
-        以下より体験版をご確認ください。
+<div class="wrap">
+    <div class="banner-container">
+        <img src="https://life-supporter.jp/sp/hxySQ4ff/ct5NJq8Z/images/XS012099.jpg">
     </div>
 
-    <img src="https://life-supporter.jp/sp/hxySQ4ff/ct5NJq8Z/images/XS012100.jpg" style="width: 200px;">
-    
-    <div style="margin-top: 10px;">
-        <a href="https://life-supporter.jp/lp/HRSuykFf" style="font-size: 20px; color: #007bff; text-decoration: none; font-weight: bold;">
-            https://life-supporter.jp/lp/HRSuykFf
-        </a>
+    <div class="main-title">
+        画像ギャラリー
+    </div>
+    <div class="sub-text">約3000枚の画像の内、120枚ほどをご紹介します。<br>画像をクリックするとダウンロードボタンが表示されます。</div>
+
+    <div class="gallery" id="gallery"></div>
+
+    <hr style="margin-top: 30px;">
+
+    <div class="footer-msg">
+        今回のアプリは如何だったでしょうか？他にも使えるアプリ、脳トレができるゲームや趣味に俳句、和歌などが利用できるサイトをご案内します。また大事な記録をサーバーに残せるサイトで、何かあった時に情報開示も指定できるサイトです。スマホのID、PWを記録しておくと安心です。
+    </div>
+
+    <div class="banner-container" style="margin-top:20px;">
+        <img src="https://life-supporter.jp/sp/hxySQ4ff/ct5NJq8Z/images/XS012085.jpg">
+    </div>
+
+    <div style="text-align: center; margin-top: 25px;"><b>以下より体験版をご確認ください。</b></div>
+    <p style="text-align: center;"><img src="https://life-supporter.jp/sp/hxySQ4ff/ct5NJq8Z/images/XS012100.jpg" style="width: 200px;"></p>
+    <div style="text-align: center; margin-bottom: 40px;">
+        <a href="https://life-supporter.jp/lp/HRSuykFf" class="link-url">https://life-supporter.jp/lp/HRSuykFf</a>
     </div>
 </div>
+
+<script>
+    const imageList = [
+        "0-37.jpg", "0-84.jpg", "037.jpg", "100jobs0-05.jpg", "650.jpg", "656.jpg", "669.jpg", "678.jpg", "686.jpg", "687.jpg", "695.jpg", "702.jpg", "709.jpg", "721.jpg", "730.jpg", "737.jpg", "Fleamarket-0-100.jpg", "Fleamarket-0-56.jpg", "Fleamarket-0-71.jpg", "Fleamarket-0-79.jpg", "Fleamarket-0-84.jpg", "agean-001.jpg", "agean-008.jpg", "agean-016.jpg", "agean-025.jpg", "agean-033.jpg", "agean-040.jpg", "agean-048.jpg", "agean-053.jpg", "alphabet-0-08.jpg", "alphabet-0-16.jpg", "alphabet-0-22.jpg", "alphabet-0-86.jpg", "animal-cha-0-23.jpg", "animal-cha-0-42.jpg", "animal-cha-0-78.jpg", "animal-cha-0-99.jpg", "animals-0-15.jpg", "animals-0-50.jpg", "animals-0-87.jpg", "aqua-0-24.jpg", "aqua-0-34.jpg", "aqua-0-48.jpg", "aqua-0-67.jpg", "aqua-0-88.jpg", "aqua-0-95.jpg", "aroma-0-44.jpg", "aroma-0-53.jpg", "balloon-009.jpg", "balloon-037.jpg", "balloon-050.jpg", "bath-time-0-13.jpg", "bath-time-0-27.jpg", "bath-time-0-41.jpg", "bath-time-0-63.jpg", "bath-time-0-94.jpg", "beer-016.jpg", "beer-022.jpg", "beer-032.jpg", "beer-042.jpg", "birthday-009.jpg", "birthday-016.jpg", "birthday-024.jpg", "birthday-036.jpg", "birthday-045.jpg", "book-004.jpg", "book-011.jpg", "book-012.jpg", "book-030.jpg", "book-045.jpg", "breadi-0-19.jpg", "breadi-0-45.jpg", "breadi-0-61.jpg", "breadi-0-94.jpg", "breadph-035.jpg", "breadph-045.jpg", "bubble-010.jpg", "bubble-021.jpg", "bubble-036.jpg", "bubble-047.jpg", "button-009.jpg", "button-019.jpg", "button-032.jpg", "cafe-0-14.jpg", "cafe-0-35.jpg", "cafe-0-69.jpg", "cafe-0-96.jpg", "cafetime-0-25.jpg", "cafetime-0-59.jpg", "cafetime-0-82.jpg", "car-0-17.jpg", "car-0-38.jpg", "car-0-66.jpg", "car-0-85.jpg", "carph-020.jpg", "carph-036.jpg", "cats-irasuto0-06.jpg", "cats-irasuto0-28.jpg", "cats-irasuto0-63.jpg", "cats-irasuto0-91.jpg", "coffee-009.jpg", "coffee-024.jpg", "coffee-036.jpg", "cute-0-01.jpg", "cute-0-27.jpg", "cute-0-62.jpg", "cute-0-96.jpg", "diet-0-84.jpg", "dog-0-18.jpg", "dog-0-39.jpg", "dog-0-62.jpg", "dog-0-88.jpg", "dog-cat-0-60.jpg", "dog-cat-0-70.jpg", "drink2-0-34.jpg", "drink2-0-62.jpg", "drops-010.jpg", "drops-022.jpg", "drops-028.jpg", "drops-040.jpg", "drops-049.jpg", "yurukawa-animal-0-96.jpg", "yurukawa-animal-0-98.jpg"
+    ];
+
+    const baseUrl = "https://life-supporter.jp/sp/hxySQ4ff/VjDWurLR/images/g6s/";
+    const gallery = document.getElementById("gallery");
+
+    imageList.forEach(filename => {
+        const container = document.createElement("div");
+        container.className = "image-container";
+
+        const img = document.createElement("img");
+        img.src = baseUrl + filename;
+        img.alt = filename;
+        img.loading = "lazy"; // 遅延読み込みで動作を軽くする
+
+        const download = document.createElement("a");
+        download.href = img.src;
+        download.download = filename;
+        download.textContent = "保存する";
+        download.className = "download-btn";
+
+        img.addEventListener("click", (e) => {
+            e.stopPropagation();
+            // 他のボタンを一度隠す
+            document.querySelectorAll(".download-btn").forEach(btn => btn.style.display = "none");
+            // クリックした画像の下にだけ表示
+            download.style.display = "inline-block";
+        });
+
+        container.appendChild(img);
+        container.appendChild(download);
+        gallery.appendChild(container);
+    });
+
+    // ギャラリー外をクリックしたらボタンを隠す
+    document.body.addEventListener("click", () => {
+        document.querySelectorAll(".download-btn").forEach(btn => btn.style.display = "none");
+    });
+</script>
 
 </body>
 </html>
